@@ -1,9 +1,8 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Reunionsystem2API.Domain.Entities
 {
-    public class Sala
+    public class Sala : EntidadBase
     {
         [Key]
         public int Id { get; set; }
@@ -21,5 +20,10 @@ namespace Reunionsystem2API.Domain.Entities
 
         // Propiedad de navegación
         public ICollection<Reserva> Reservas { get; set; } = new List<Reserva>();
+
+        public override string DescribirEntidad()
+        {
+            return $"Sala: {Nombre} - Capacidad: {Capacidad}";
+        }
     }
 }

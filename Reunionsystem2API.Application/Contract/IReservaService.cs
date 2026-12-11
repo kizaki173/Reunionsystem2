@@ -12,5 +12,6 @@ namespace Reunionsystem2API.Application.Contract
         Task<IEnumerable<ReservaResponseDto>> GetAllReservasAsync();
         Task<ReservaResponseDto?> GetReservaByIdAsync(int id);
         Task<ReservaResponseDto> CreateReservaAsync(ReservaCreateDto reservaCreateDto);
+        Task<bool> DeleteReservaAsync(int id);
     }
 }

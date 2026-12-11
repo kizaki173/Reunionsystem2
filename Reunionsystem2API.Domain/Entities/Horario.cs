@@ -2,7 +2,7 @@
 
 namespace Reunionsystem2API.Domain.Entities
 {
-    public class Horario
+    public class Horario : EntidadBase
     {
         [Key]
         public int Id { get; set; }
@@ -13,7 +13,11 @@ namespace Reunionsystem2API.Domain.Entities
         [Required]
         public TimeSpan HoraFin { get; set; }
 
-        
         public ICollection<Reserva> Reservas { get; set; } = new List<Reserva>();
+
+        public override string DescribirEntidad()
+        {
+            return $"Horario #{Id}: {HoraInicio:hh\\:mm} - {HoraFin:hh\\:mm}";
+        }
     }
 }

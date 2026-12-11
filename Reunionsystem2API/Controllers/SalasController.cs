@@ -46,5 +46,28 @@ namespace Reunionsystem2API.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutSala(int id, [FromBody] SalaCreateDto salaUpdateDto)
+        {
+            try
+            {
+                var salaActualizada = await _salaService.UpdateSalaAsync(id, salaUpdateDto);
+                if (salaActualizada == null) return NotFound();
+                return Ok(salaActualizada);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteSala(int id)
+        {
+            var eliminado = await _salaService.DeleteSalaAsync(id);
+            if (!eliminado) return NotFound();
+            return NoContent();
+        }
     }
 }

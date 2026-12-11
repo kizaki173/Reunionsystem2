@@ -2,7 +2,12 @@
 
 namespace Reunionsystem2API.Domain.Entities
 {
-    public class Empleado
+    public abstract class EntidadBase
+    {
+        public abstract string DescribirEntidad();
+    }
+
+    public class Empleado : EntidadBase
     {
         [Key]
         public int Id { get; set; }
@@ -21,5 +26,10 @@ namespace Reunionsystem2API.Domain.Entities
 
         // Propiedad de navegación
         public ICollection<Reserva> Reservas { get; set; } = new List<Reserva>();
+
+        public override string DescribirEntidad()
+        {
+            return $"Empleado: {Nombre} ({Departamento})";
+        }
     }
 }

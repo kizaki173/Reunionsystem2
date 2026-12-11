@@ -46,5 +46,13 @@ namespace Reunionsystem2API.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteReserva(int id)
+        {
+            var eliminada = await _reservaService.DeleteReservaAsync(id);
+            if (!eliminada) return NotFound();
+            return NoContent();
+        }
     }
 }

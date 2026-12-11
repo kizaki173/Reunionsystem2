@@ -1,10 +1,9 @@
-﻿using Reunionsystem2API.Domain.Entities;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Reunionsystem2API.Domain.Entities
 {
-    public class Reserva
+    public class Reserva : EntidadBase
     {
         [Key]
         public int Id { get; set; }
@@ -29,5 +28,10 @@ namespace Reunionsystem2API.Domain.Entities
 
         [ForeignKey(nameof(HorarioId))]
         public Horario? Horario { get; set; }
+
+        public override string DescribirEntidad()
+        {
+            return $"Reserva #{Id} - Fecha: {Fecha:yyyy-MM-dd} (SalaId: {SalaId}, EmpleadoId: {EmpleadoId})";
+        }
     }
 }

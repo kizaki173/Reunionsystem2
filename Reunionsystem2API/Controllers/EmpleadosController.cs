@@ -42,11 +42,20 @@ namespace Reunionsystem2API.Controllers
                 Email = empleadoCreateDto.Correo,
                 Departamento = empleadoCreateDto.Departamento
             };
-
             await _empleadoRepository.AddAsync(empleado);
             await _empleadoRepository.SaveChangesAsync();
-
             return CreatedAtAction(nameof(GetEmpleado), new { id = empleado.Id }, empleado);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteEmpleado(int id)
+        {
+            var empleado = await _empleadoRepository.GetByIdAsync(id);
+            if (empleado == null) return NotFound();
+
+            _empleadoRepository.Delete(empleado);
+            await _empleadoRepository.SaveChangesAsync();
+            return NoContent();
         }
     }
 }

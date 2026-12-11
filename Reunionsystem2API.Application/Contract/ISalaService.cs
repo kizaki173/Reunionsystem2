@@ -12,5 +12,7 @@ namespace Reunionsystem2API.Application.Contract
         Task<IEnumerable<SalaResponseDto>> GetAllSalasAsync();
         Task<SalaResponseDto?> GetSalaByIdAsync(int id);
         Task<SalaResponseDto> CreateSalaAsync(SalaCreateDto salaCreateDto);
+        Task<SalaResponseDto?> UpdateSalaAsync(int id, SalaCreateDto salaUpdateDto);
+        Task<bool> DeleteSalaAsync(int id);
     }
 }

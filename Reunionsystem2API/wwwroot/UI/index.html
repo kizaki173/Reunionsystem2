@@ -1,0 +1,403 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATRIUM | Centros de Reunión y Eventos</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar__content">
+            <div class="brand-box">
+                <div class="brand-logo-wrap">
+                    <img src="logo-atriuma.jpg" alt="Logo ATRIUM" class="brand-logo" />
+                </div>
+                <div class="brand-text">
+                    <h1 class="brand-title">ATRIUM</h1>
+                    <span class="brand-subtitle">CENTROS DE REUNIÓN Y EVENTOS</span>
+                </div>
+            </div>
+
+            <nav class="nav" aria-label="Secciones principales">
+                <button type="button" class="nav__btn is-active" data-section="salas">Salas</button>
+                <button type="button" class="nav__btn" data-section="reservas">Reservas</button>
+                <button type="button" class="nav__btn" data-section="empleados">Empleados</button>
+                <button type="button" class="nav__btn" data-section="horarios">Horarios</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <div id="feedback-banner" class="feedback is-hidden" role="status" aria-live="polite"></div>
+
+        <!-- Barra de métricas rápidas -->
+        <section class="stats-bar" aria-label="Resumen general">
+            <div class="stat-card">
+                <span class="stat-card__label">Salas registradas</span>
+                <strong id="stat-salas-count" class="stat-card__value">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-card__label">Reservas activas</span>
+                <strong id="stat-reservas-count" class="stat-card__value">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-card__label">Empleados registrados</span>
+                <strong id="stat-empleados-count" class="stat-card__value">0</strong>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: SALAS -->
+        <section id="section-salas" class="view-section is-active">
+            <div class="section-header">
+                <div>
+                    <h2>Gestión de Salas</h2>
+                    <p class="section-desc">Administra los espacios disponibles, su capacidad y ubicación.</p>
+                </div>
+                <button type="button" id="btn-refresh-salas" class="btn btn--secondary">Actualizar lista</button>
+            </div>
+
+            <div class="grid-layout">
+                <article class="card">
+                    <h3>Nueva Sala</h3>
+                    <form id="form-sala" class="form" novalidate>
+                        <div class="form__group">
+                            <label for="sala-nombre">Nombre</label>
+                            <input id="sala-nombre" name="Nombre" type="text" placeholder="Ej. Sala de Conferencias Principal" required />
+                        </div>
+
+                        <div class="form__group">
+                            <label for="sala-capacidad">Capacidad</label>
+                            <input id="sala-capacidad" name="Capacidad" type="number" min="1" placeholder="Ej. 15" required />
+                        </div>
+
+                        <div class="form__group">
+                            <label for="sala-ubicacion">Ubicación</label>
+                            <input id="sala-ubicacion" name="Ubicacion" type="text" placeholder="Ej. Piso 2, Edificio A" required />
+                        </div>
+
+                        <button type="submit" class="btn btn--primary">Guardar Sala</button>
+                    </form>
+                </article>
+
+                <article class="card">
+                    <h3>Salas Registradas</h3>
+                    <div class="table-wrapper">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Capacidad</th>
+                                    <th>Ubicación</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-salas">
+                                <tr>
+                                    <td colspan="5" class="table__empty">Sin datos cargados.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: RESERVAS -->
+        <section id="section-reservas" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h2>Gestión de Reservas</h2>
+                    <p class="section-desc">Programa reuniones asignando sala, empleado, bloque horario y fecha.</p>
+                </div>
+                <button type="button" id="btn-refresh-reservas" class="btn btn--secondary">Actualizar lista</button>
+            </div>
+
+            <div class="grid-layout">
+                <article class="card">
+                    <h3>Nueva Reserva</h3>
+                    <form id="form-reserva" class="form" novalidate>
+                        <div class="form__group">
+                            <label for="reserva-sala-trigger">Sala</label>
+                            <div class="searchable-select" id="reserva-sala-picker">
+                                <input id="reserva-sala-id" name="SalaId" type="hidden" value="" />
+                                <button type="button" id="reserva-sala-trigger" class="searchable-select__trigger" aria-expanded="false" aria-haspopup="listbox">
+                                    <span id="reserva-sala-label" class="searchable-select__value is-placeholder">Selecciona o busca una sala...</span>
+                                    <span class="searchable-select__arrow" aria-hidden="true">&#9662;</span>
+                                </button>
+                                <div id="reserva-sala-dropdown" class="searchable-select__dropdown is-hidden" role="listbox">
+                                    <div class="searchable-select__search-wrap">
+                                        <input type="text"
+                                               id="reserva-sala-search"
+                                               class="searchable-select__search"
+                                               placeholder="Buscar por ID, nombre o ubicación..."
+                                               autocomplete="off" />
+                                    </div>
+                                    <ul id="reserva-sala-options" class="searchable-select__list">
+                                        <li class="searchable-select__empty">Cargando salas...</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form__group">
+                            <label for="reserva-empleado-trigger">Empleado</label>
+                            <div class="searchable-select" id="reserva-empleado-picker">
+                                <input id="reserva-empleado-id" name="EmpleadoId" type="hidden" value="" />
+                                <button type="button" id="reserva-empleado-trigger" class="searchable-select__trigger" aria-expanded="false" aria-haspopup="listbox">
+                                    <span id="reserva-empleado-label" class="searchable-select__value is-placeholder">Selecciona o busca un empleado...</span>
+                                    <span class="searchable-select__arrow" aria-hidden="true">&#9662;</span>
+                                </button>
+                                <div id="reserva-empleado-dropdown" class="searchable-select__dropdown is-hidden" role="listbox">
+                                    <div class="searchable-select__search-wrap">
+                                        <input type="text"
+                                               id="reserva-empleado-search"
+                                               class="searchable-select__search"
+                                               placeholder="Buscar por ID, nombre o departamento..."
+                                               autocomplete="off" />
+                                    </div>
+                                    <ul id="reserva-empleado-options" class="searchable-select__list">
+                                        <li class="searchable-select__empty">Cargando empleados...</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form__group">
+                            <label for="reserva-horario-id">Horario</label>
+                            <select id="reserva-horario-id" name="HorarioId" required>
+                                <option value="">Cargando horarios...</option>
+                            </select>
+                        </div>
+
+                        <div class="form__group">
+                            <label for="reserva-fecha">Fecha</label>
+                            <input id="reserva-fecha" name="Fecha" type="date" required />
+                        </div>
+
+                        <button type="submit" class="btn btn--primary">Registrar Reserva</button>
+                    </form>
+                </article>
+
+                <article class="card">
+                    <h3>Reservas Registradas</h3>
+                    <div class="table-wrapper">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Sala</th>
+                                    <th>Empleado</th>
+                                    <th>Horario</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-reservas">
+                                <tr>
+                                    <td colspan="6" class="table__empty">Sin datos cargados.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: EMPLEADOS -->
+        <section id="section-empleados" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h2>Gestión de Empleados</h2>
+                    <p class="section-desc">Registra y consulta los colaboradores autorizados para reservar salas.</p>
+                </div>
+                <button type="button" id="btn-refresh-empleados" class="btn btn--secondary">Actualizar lista</button>
+            </div>
+
+            <div class="grid-layout">
+                <article class="card">
+                    <h3>Nuevo Empleado</h3>
+                    <form id="form-empleado" class="form" novalidate>
+                        <div class="form__group">
+                            <label for="empleado-nombre">Nombre</label>
+                            <input id="empleado-nombre" name="Nombre" type="text" placeholder="Ej. Ana Pérez" required />
+                        </div>
+
+                        <div class="form__group">
+                            <label for="empleado-correo">Correo Electrónico</label>
+                            <input id="empleado-correo" name="Correo" type="email" placeholder="Ej. ana.perez@empresa.com" required />
+                        </div>
+
+                        <div class="form__group">
+                            <label for="empleado-departamento">Departamento</label>
+                            <input id="empleado-departamento" name="Departamento" type="text" placeholder="Ej. Tecnología" required />
+                        </div>
+
+                        <button type="submit" class="btn btn--primary">Guardar Empleado</button>
+                    </form>
+                </article>
+
+                <article class="card">
+                    <h3>Empleados Registrados</h3>
+                    <div class="table-wrapper">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Correo</th>
+                                    <th>Departamento</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-empleados">
+                                <tr>
+                                    <td colspan="5" class="table__empty">Sin datos cargados.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: HORARIOS -->
+        <section id="section-horarios" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h2>Gestión de Horarios</h2>
+                    <p class="section-desc">Consulta y registra los bloques horarios disponibles para reservas.</p>
+                </div>
+                <button type="button" id="btn-refresh-horarios" class="btn btn--secondary">Actualizar lista</button>
+            </div>
+
+            <div class="grid-layout">
+                <article class="card">
+                    <h3>Nuevo Horario</h3>
+                    <form id="form-horario" class="form" novalidate>
+                        <div class="form__group">
+                            <label for="horario-inicio">Hora de inicio</label>
+                            <input id="horario-inicio" name="HoraInicio" type="time" required />
+                        </div>
+
+                        <div class="form__group">
+                            <label for="horario-fin">Hora de fin</label>
+                            <input id="horario-fin" name="HoraFin" type="time" required />
+                        </div>
+
+                        <button type="submit" class="btn btn--primary">Guardar Horario</button>
+                    </form>
+                </article>
+
+                <article class="card">
+                    <h3>Horarios Registrados</h3>
+                    <div class="table-wrapper">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Hora Inicio</th>
+                                    <th>Hora Fin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-horarios">
+                                <tr>
+                                    <td colspan="3" class="table__empty">Sin datos cargados.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: RESERVAS DE UNA SALA -->
+    <div id="sala-reservas-modal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-sala-title">
+        <div class="modal__backdrop" data-close-modal="true"></div>
+        <div class="modal__dialog">
+            <div class="modal__header">
+                <div>
+                    <h3 id="modal-sala-title" class="modal__title">Reservas de la Sala</h3>
+                    <p id="modal-sala-subtitle" class="modal__subtitle"></p>
+                </div>
+                <button type="button" id="btn-close-modal" class="modal__close" aria-label="Cerrar ventana">&times;</button>
+            </div>
+
+            <div class="modal__body">
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Día y Fecha</th>
+                                <th>Empleado</th>
+                                <th>Horario</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-modal-reservas">
+                            <tr>
+                                <td colspan="4" class="table__empty">Sin reservas.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDITAR SALA -->
+    <div id="sala-editar-modal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-editar-sala-title">
+        <div class="modal__backdrop" data-close-edit-modal="true"></div>
+        <div class="modal__dialog modal__dialog--narrow">
+            <div class="modal__header">
+                <div>
+                    <h3 id="modal-editar-sala-title" class="modal__title">Editar Sala</h3>
+                    <p class="modal__subtitle">Modifica los datos de la sala sin alterar su ID.</p>
+                </div>
+                <button type="button" id="btn-close-edit-modal" class="modal__close" aria-label="Cerrar ventana">&times;</button>
+            </div>
+
+            <div class="modal__body">
+                <form id="form-editar-sala" class="form" novalidate>
+                    <div class="form__group">
+                        <label for="editar-sala-id">ID de Sala</label>
+                        <input id="editar-sala-id" name="Id" type="text" readonly disabled />
+                    </div>
+
+                    <div class="form__group">
+                        <label for="editar-sala-nombre">Nombre</label>
+                        <input id="editar-sala-nombre" name="Nombre" type="text" required />
+                    </div>
+
+                    <div class="form__group">
+                        <label for="editar-sala-capacidad">Capacidad</label>
+                        <input id="editar-sala-capacidad" name="Capacidad" type="number" min="1" required />
+                    </div>
+
+                    <div class="form__group">
+                        <label for="editar-sala-ubicacion">Ubicación</label>
+                        <input id="editar-sala-ubicacion" name="Ubicacion" type="text" required />
+                    </div>
+
+                    <div class="modal__actions">
+                        <button type="button" id="btn-cancel-edit-sala" class="btn btn--secondary">Cancelar</button>
+                        <button type="submit" class="btn btn--primary">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container footer__content">
+            <span>ATRIUM — Centros de Reunión y Eventos</span>
+            <span>Sistema de Gestión de Reservas</span>
+        </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
